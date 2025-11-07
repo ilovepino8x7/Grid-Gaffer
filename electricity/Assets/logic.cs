@@ -10,7 +10,11 @@ public class logic : MonoBehaviour
     public Sprite blueprint;
     private bool bgNormal = true;
     public GameObject bg;
-    public Transform[] housePlots;
+    public GameObject[] housePlots;
+    public GameObject house;
+    private int plot;
+    public int houseNum;
+    public int electricity = 100;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -24,7 +28,10 @@ public class logic : MonoBehaviour
         {
             toggleBgMode();
         }
-        
+        if (Input.GetKeyDown(KeyCode.LeftShift))
+        {
+            choosePlot();
+        }
         if (bgNormal)
         {
             bg.GetComponent<SpriteRenderer>().sprite = normal;
@@ -49,5 +56,22 @@ public class logic : MonoBehaviour
     public void toggleBgMode()
     {
         bgNormal = !bgNormal;
+    }
+    public void choosePlot()
+    {
+        for (int i = 0; i < 200; i++)
+        {
+            plot = Random.Range(0, 197);
+            if (housePlots[plot].GetComponent<housePlot>().isEmpty == true)
+            {
+                housePlots[plot].GetComponent<housePlot>().isEmpty = false;
+                Instantiate(house, housePlots[plot].transform.position, Quaternion.identity);
+                return;
+            }
+        }
+    }
+    public bool mode()
+    {
+        return bgNormal;
     }
 }
