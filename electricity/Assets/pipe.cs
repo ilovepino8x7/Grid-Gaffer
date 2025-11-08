@@ -31,7 +31,7 @@ public class pipe : MonoBehaviour
             if (dist <= 1)
             {
                 house.GetComponent<house>().connected = true;
-                house.GetComponent<house>().pipe = transform.gameObject;
+                //house.GetComponent<house>().pipe = transform.gameObject;
                 connected = true;
                 Debug.LogWarning("Connected");
             }

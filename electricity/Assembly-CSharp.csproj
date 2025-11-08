@@ -50,6 +50,7 @@
   <ItemGroup>
     <Compile Include="Assets/logic.cs" />
     <Compile Include="Assets/plotScript.cs" />
+    <Compile Include="Assets/plug.cs" />
     <Compile Include="Assets/housePlot.cs" />
     <Compile Include="Assets/house.cs" />
     <Compile Include="Assets/pipe.cs" />

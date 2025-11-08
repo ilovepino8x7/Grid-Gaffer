@@ -8,12 +8,14 @@ public class logic : MonoBehaviour
     public GameObject cam;
     public Sprite normal;
     public Sprite blueprint;
-    private bool bgNormal = true;
     public GameObject bg;
     public GameObject[] housePlots;
     public GameObject house;
     private int plot;
     public int houseNum;
+    [HideInInspector]
+    public bool bgNormal = true;
+    [HideInInspector]
     public int electricity = 100;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -61,7 +63,7 @@ public class logic : MonoBehaviour
     {
         for (int i = 0; i < 200; i++)
         {
-            plot = Random.Range(0, 197);
+            plot = Random.Range(0, 195);
             if (housePlots[plot].GetComponent<housePlot>().isEmpty == true)
             {
                 housePlots[plot].GetComponent<housePlot>().isEmpty = false;
