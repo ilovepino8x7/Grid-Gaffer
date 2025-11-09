@@ -15,6 +15,8 @@ public class house : MonoBehaviour
     private SpriteRenderer sp;
     public logic ls;
     private bool paying = false;
+    private int tolerance;
+    private bool selected;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -22,6 +24,7 @@ public class house : MonoBehaviour
         sp = GetComponent<SpriteRenderer>();
         pl = GameObject.FindWithTag("plug").GetComponent<plug>();
         ls = GameObject.FindWithTag("logos").GetComponent<logic>();
+        tolerance = Random.Range(40, 150);
     }
 
     // Update is called once per frame
@@ -32,6 +35,10 @@ public class house : MonoBehaviour
         {
             sp.color = good;
         }
+        else if (selected && !happy && !connected)
+        {
+            sp.color = Color.green;
+        }
         else
         {
             sp.color = bad;
@@ -39,16 +46,23 @@ public class house : MonoBehaviour
         if (!paying && happy)
         {
             paying = true;
-            payTaxes(ls.taxRate);
+            StartCoroutine(payTaxes(ls.taxRate));
         }
-        else if (!happy)
-        {
-            //lower happiness
-        }
+        
     }
     public void checkHappy()
     {
-        if (connected)
+        if (ls.taxRate > tolerance)
+        {
+            happy = false;
+            if (ls.highTaxes == false)
+            {
+                ls.highTaxes = true;
+                StartCoroutine(ls.displayWarning("Taxes are too high!"));
+            }
+            return;
+        }
+        else if (connected)
         {
             supplied = pl.energy;
             if (supplied >= electricityNeeded)
@@ -58,11 +72,21 @@ public class house : MonoBehaviour
             else
             {
                 happy = false;
+                if (ls.NotEnoughElectricity == false)
+                {
+                    ls.NotEnoughElectricity = true;
+                    StartCoroutine(ls.displayWarning("Not Enough Electricity! Import More (open the management menu)."));
+                }
             }
         }
         else
         {
             happy = false;
+            if (ls.NotConnected == false)
+            {
+                ls.NotConnected = true;
+                StartCoroutine(ls.displayWarning("Houses not connected! Click the desired house and then the power block!"));   
+            }
         }
     }
     void OnMouseDown()
@@ -70,14 +94,14 @@ public class house : MonoBehaviour
 
         if (!connected)
         {
-            Debug.LogWarning("Selected");
+            selected = true;
             pl.selected = gameObject;
         }
     }
     public IEnumerator payTaxes(int cost)
     {
         yield return new WaitForSeconds(1);
-        ls.money += cost;
+        ls.AddMoney(ls.taxRate);
         paying = false;
     }
 }

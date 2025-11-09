@@ -27,24 +27,16 @@ public class plug : MonoBehaviour
     }
     void OnMouseDown()
     {
-        if (ls.bgNormal == false)
+        if (selected != null)
         {
-            if (selected != null)
+            if (selected.GetComponent<house>().connected == false)
             {
-                if (selected.GetComponent<house>().connected == false)
-                {
-                    selected.GetComponent<house>().connected = true;
-                    connectedhouses.Add(selected);
-                    selected = null;
-                    Debug.LogWarning("Connected to a house");
-                }
+                selected.GetComponent<house>().connected = true;
+                connectedhouses.Add(selected);
+                selected = null;
             }
-            else return;
         }
-        else
-        {
-            Debug.LogWarning("Switch to blueprint!");
-        }
-    } 
+    }
+} 
     
-}
+

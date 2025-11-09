@@ -53,7 +53,6 @@
     <Compile Include="Assets/plug.cs" />
     <Compile Include="Assets/housePlot.cs" />
     <Compile Include="Assets/house.cs" />
-    <Compile Include="Assets/pipe.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Assets/TextMesh Pro/Shaders/TMPro.cginc" />

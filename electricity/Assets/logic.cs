@@ -2,11 +2,20 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using UnityEngine.SceneManagement;
 
 public class logic : MonoBehaviour
 {
     [HideInInspector]
-    public int money;
+    private int money = 10000;
+    [HideInInspector]
+    public bool highTaxes = false;
+    [HideInInspector]
+    public bool NotConnected = false;
+    [HideInInspector]
+    public bool NotEnoughElectricity = false;
+    private bool TaxesTooLow = false;
+    private bool runningHouses = false;
     public GameObject cam;
     public Sprite normal;
     public Sprite blueprint;
@@ -28,7 +37,6 @@ public class logic : MonoBehaviour
     private int energyNeeded;
     public TMP_Text energyReq;
     public TMP_Text energySupplied;
-    // add the money and happiness and calculations;
     public TMP_Text moneyText;
     public TMP_Text happinessText;
     private int happiness;
@@ -36,68 +44,96 @@ public class logic : MonoBehaviour
     public Sprite good;
     public Sprite mid;
     public Sprite bad;
+    private bool paying = false;
+    public TMP_Text warnings;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        cam = GameObject.FindWithTag("MainCamera");
-        menu.SetActive(false);
-        
+        if (SceneManager.GetActiveScene().name == "Game")
+        {
+            cam = GameObject.FindWithTag("MainCamera");
+            menu.SetActive(false);
+            warnings.transform.gameObject.SetActive(false);
+            choosePlot();
+        }
     }
 
     // Update is called once per frame
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Space))
+        if (SceneManager.GetActiveScene().name == "Game")
         {
-            toggleBgMode();
-        }
-        if (Input.GetKeyDown(KeyCode.LeftShift))
-        {
-            choosePlot();
-        }
-        if (bgNormal)
-        {
-            bg.GetComponent<SpriteRenderer>().sprite = normal;
-        }
-        else
-        {
-            bg.GetComponent<SpriteRenderer>().sprite = blueprint;
-        }
-        taxText.text = "Current Rate: " + taxRate.ToString() + "p / kWh";
-        importText.text = "Current Import per Hour: " + import.ToString() + "kW";
-        GameObject[] houses = GameObject.FindGameObjectsWithTag("house");
-        energyNeeded = houses.Length;
-        energyReq.text = "Energy Needed: " + energyNeeded.ToString() + "kW";
-        energySupplied.text = "Energy Supplied: " + electricity.ToString() + "kW";
-        if (money / 100 >= 1)
-        {
-            moneyText.text = "Money: £" + (money / 100).ToString();
-        }
-        else
-        {
-            moneyText.text = "Money: " + money.ToString() + "p";
-        }
-        if (houses.Length >= 1)
-        {
-            CalculateHappiness();
-        }
-        else
-        {
-            happiness = 100;
-        }
-        happinessText.text = "Happiness: " + happiness.ToString() + " %";
-        if (happiness >= 71)
-        {
-            happy.sprite = good;
-        }
-        else if (happiness >= 41)
-        {
-            happy.sprite = mid;
-        }
-        else
-        {
-            happy.sprite = bad;
+            if (money <= -1000)
+            {
+                SceneManager.LoadScene("Start");
+            }
+            if (runningHouses == false)
+            {
+                runningHouses = true;
+                StartCoroutine(spawnHouses());
+            }
+            if (!TaxesTooLow && taxRate < import * 25)
+            {
+                TaxesTooLow = true;
+                StartCoroutine(displayWarning("Taxes too low! Increase them in the management menu!"));
+            }
+            if (!paying)
+            {
+                paying = true;
+                StartCoroutine(payForImported());
+            }
+            if (Input.GetKeyDown(KeyCode.Space))
+            {
+                toggleBgMode();
+            }
+            if (Input.GetKeyDown(KeyCode.LeftShift))
+            {
+                choosePlot();
+            }
+            if (bgNormal)
+            {
+                bg.GetComponent<SpriteRenderer>().sprite = normal;
+            }
+            else
+            {
+                bg.GetComponent<SpriteRenderer>().sprite = blueprint;
+            }
+            taxText.text = "Current Rate: " + taxRate.ToString() + "p / kWh";
+            importText.text = "Current Import per Hour: " + import.ToString() + "kW";
+            GameObject[] houses = GameObject.FindGameObjectsWithTag("house");
+            energyNeeded = houses.Length;
+            energyReq.text = "Energy Needed: " + energyNeeded.ToString() + "kW";
+            energySupplied.text = "Energy Supplied: " + electricity.ToString() + "kW";
+            if (money / 100 >= 1)
+            {
+                moneyText.text = "Money: £" + (money / 100).ToString();
+            }
+            else
+            {
+                moneyText.text = "Money: " + money.ToString() + "p";
+            }
+            if (houses.Length >= 1)
+            {
+                CalculateHappiness();
+            }
+            else
+            {
+                happiness = 100;
+            }
+            happinessText.text = "Happiness: " + happiness.ToString() + " %";
+            if (happiness >= 71)
+            {
+                happy.sprite = good;
+            }
+            else if (happiness >= 41)
+            {
+                happy.sprite = mid;
+            }
+            else
+            {
+                happy.sprite = bad;
+            }
         }
     }
     public int getMoney()
@@ -175,6 +211,36 @@ public class logic : MonoBehaviour
             }
         }
         happiness = (int)(((float)happycount / houses.Length) * 100);
-        
+
+    }
+    public void AddMoney(int amount)
+    {
+        money += amount;
+    }
+    public void SubtractMoney(int amount)
+    {
+        money -= amount;
+    }
+    private IEnumerator payForImported()
+    {
+        yield return new WaitForSeconds(1);
+        money -= 25 * import;
+        paying = false;
+    }
+    public IEnumerator displayWarning(string t)
+    {
+        warnings.transform.gameObject.SetActive(true);
+        warnings.text = t.ToString();
+        yield return new WaitForSeconds(3);
+        warnings.transform.gameObject.SetActive(false);
+    }
+    public IEnumerator spawnHouses()
+    {
+        yield return new WaitForSeconds(15);
+        choosePlot();
+    }
+    public void StartGame()
+    {
+        SceneManager.LoadScene("Game");
     }
 }
