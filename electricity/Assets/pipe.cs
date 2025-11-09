@@ -20,7 +20,7 @@ public class pipe : MonoBehaviour
             CheckForHouse();
         }
         GameObject[] pipes = GameObject.FindGameObjectsWithTag("pipe");
-        energy = (int)(ls.electricity / pipes.Length);
+        energy = (int)(ls.GetElectricity() / pipes.Length);
     }
     void CheckForHouse()
     {

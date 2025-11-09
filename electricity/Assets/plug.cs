@@ -20,7 +20,7 @@ public class plug : MonoBehaviour
         GameObject[] houses = GameObject.FindGameObjectsWithTag("house");
         if (connectedhouses.Count >= 1)
         {
-            energy = (int)(ls.electricity / connectedhouses.Count);
+            energy = (int)(ls.GetElectricity() / connectedhouses.Count);
             //Debug.LogWarning("electricity" + ls.electricity);
             //Debug.LogWarning("total energy" + energy);
         }

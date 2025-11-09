@@ -1,3 +1,4 @@
+using System.Collections;
 using Unity.VisualScripting;
 using UnityEngine;
 
@@ -12,12 +13,15 @@ public class house : MonoBehaviour
     public Color good;
     public Color bad;
     private SpriteRenderer sp;
+    public logic ls;
+    private bool paying = false;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         sp = GetComponent<SpriteRenderer>();
         pl = GameObject.FindWithTag("plug").GetComponent<plug>();
+        ls = GameObject.FindWithTag("logos").GetComponent<logic>();
     }
 
     // Update is called once per frame
@@ -31,6 +35,15 @@ public class house : MonoBehaviour
         else
         {
             sp.color = bad;
+        }
+        if (!paying && happy)
+        {
+            paying = true;
+            payTaxes(ls.taxRate);
+        }
+        else if (!happy)
+        {
+            //lower happiness
         }
     }
     public void checkHappy()
@@ -54,11 +67,17 @@ public class house : MonoBehaviour
     }
     void OnMouseDown()
     {
-        
+
         if (!connected)
         {
             Debug.LogWarning("Selected");
             pl.selected = gameObject;
         }
+    }
+    public IEnumerator payTaxes(int cost)
+    {
+        yield return new WaitForSeconds(1);
+        ls.money += cost;
+        paying = false;
     }
 }

@@ -18,12 +18,24 @@ public class logic : MonoBehaviour
     [HideInInspector]
     public bool bgNormal = true;
     [HideInInspector]
-    public int electricity = 0;
+    private int electricity = 0;
     private int import = 0;
     public GameObject menu;
     public TMP_Text taxText;
-    private int taxRate;
+    [HideInInspector]
+    public int taxRate;
     public TMP_Text importText;
+    private int energyNeeded;
+    public TMP_Text energyReq;
+    public TMP_Text energySupplied;
+    // add the money and happiness and calculations;
+    public TMP_Text moneyText;
+    public TMP_Text happinessText;
+    private int happiness;
+    public Image happy;
+    public Sprite good;
+    public Sprite mid;
+    public Sprite bad;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -52,8 +64,41 @@ public class logic : MonoBehaviour
         {
             bg.GetComponent<SpriteRenderer>().sprite = blueprint;
         }
-        taxText.text = "Current Rate: " + taxRate + "p / kWh";
-        importText.text = "Current Import per Hour: " + import + "kW";
+        taxText.text = "Current Rate: " + taxRate.ToString() + "p / kWh";
+        importText.text = "Current Import per Hour: " + import.ToString() + "kW";
+        GameObject[] houses = GameObject.FindGameObjectsWithTag("house");
+        energyNeeded = houses.Length;
+        energyReq.text = "Energy Needed: " + energyNeeded.ToString() + "kW";
+        energySupplied.text = "Energy Supplied: " + electricity.ToString() + "kW";
+        if (money / 100 >= 1)
+        {
+            moneyText.text = "Money: £" + (money / 100).ToString();
+        }
+        else
+        {
+            moneyText.text = "Money: " + money.ToString() + "p";
+        }
+        if (houses.Length >= 1)
+        {
+            CalculateHappiness();
+        }
+        else
+        {
+            happiness = 100;
+        }
+        happinessText.text = "Happiness: " + happiness.ToString() + " %";
+        if (happiness >= 71)
+        {
+            happy.sprite = good;
+        }
+        else if (happiness >= 41)
+        {
+            happy.sprite = mid;
+        }
+        else
+        {
+            happy.sprite = bad;
+        }
     }
     public int getMoney()
     {
@@ -113,5 +158,23 @@ public class logic : MonoBehaviour
     public void deacreaseTax()
     {
         taxRate -= 5;
+    }
+    public int GetElectricity()
+    {
+        return electricity;
+    }
+    private void CalculateHappiness()
+    {
+        GameObject[] houses = GameObject.FindGameObjectsWithTag("house");
+        int happycount = 0;
+        foreach (GameObject house in houses)
+        {
+            if (house.GetComponent<house>().happy)
+            {
+                happycount++;
+            }
+        }
+        happiness = (int)(((float)happycount / houses.Length) * 100);
+        
     }
 }
