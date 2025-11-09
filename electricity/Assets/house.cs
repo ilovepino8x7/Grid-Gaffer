@@ -5,7 +5,8 @@ public class house : MonoBehaviour
 {
     public bool happy = false;
     public bool connected = false;
-    private int electricityNeeded = 10;
+    // electricity per house per hour is 1 kilowatt
+    private int electricityNeeded = 1;
     private int supplied;
     public plug pl;
     public Color good;

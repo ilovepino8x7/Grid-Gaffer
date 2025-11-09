@@ -1,10 +1,12 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
 public class logic : MonoBehaviour
 {
-    private int money;
+    [HideInInspector]
+    public int money;
     public GameObject cam;
     public Sprite normal;
     public Sprite blueprint;
@@ -16,11 +18,19 @@ public class logic : MonoBehaviour
     [HideInInspector]
     public bool bgNormal = true;
     [HideInInspector]
-    public int electricity = 100;
+    public int electricity = 0;
+    private int import = 0;
+    public GameObject menu;
+    public TMP_Text taxText;
+    private int taxRate;
+    public TMP_Text importText;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         cam = GameObject.FindWithTag("MainCamera");
+        menu.SetActive(false);
+        
     }
 
     // Update is called once per frame
@@ -40,8 +50,10 @@ public class logic : MonoBehaviour
         }
         else
         {
-            bg.GetComponent<SpriteRenderer>().sprite = blueprint;  
+            bg.GetComponent<SpriteRenderer>().sprite = blueprint;
         }
+        taxText.text = "Current Rate: " + taxRate + "p / kWh";
+        importText.text = "Current Import per Hour: " + import + "kW";
     }
     public int getMoney()
     {
@@ -63,7 +75,7 @@ public class logic : MonoBehaviour
     {
         for (int i = 0; i < 200; i++)
         {
-            plot = Random.Range(0, 195);
+            plot = Random.Range(0, 177);
             if (housePlots[plot].GetComponent<housePlot>().isEmpty == true)
             {
                 housePlots[plot].GetComponent<housePlot>().isEmpty = false;
@@ -75,5 +87,31 @@ public class logic : MonoBehaviour
     public bool mode()
     {
         return bgNormal;
+    }
+    public void OpenMenu()
+    {
+        menu.SetActive(true);
+    }
+    public void CloseMenu()
+    {
+        menu.SetActive(false);
+    }
+    public void increaseImport()
+    {
+        electricity += 1;
+        import++;
+    }
+    public void deacreaseImport()
+    {
+        electricity -= 1;
+        import--;
+    }
+    public void increaseTax()
+    {
+        taxRate += 5;
+    }
+    public void deacreaseTax()
+    {
+        taxRate -= 5;
     }
 }
